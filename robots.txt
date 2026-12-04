@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quocdata0602.github.io/camranh-app/sitemap.xml
