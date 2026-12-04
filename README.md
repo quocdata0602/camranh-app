@@ -1,28 +1,22 @@
-# Ứng dụng giải mật thư Cam Ranh
+# Mật thư Cam Ranh
 
-Ứng dụng web tĩnh giúp tạo và giải mật thư Cam Ranh trực tiếp trên trình duyệt, không cần backend và không gửi dữ liệu ra Internet.
+Công cụ giúp **tạo** và **giải mật thư Cam Ranh** nhanh chóng ngay trên trình duyệt, không gửi dữ liệu ra ngoài.
 
-## Truy cập trực tuyến
+## Sử dụng
 
-- **Website:** https://quocdata0602.github.io/camranh-app/
+- **Dùng online:** Mở trực tiếp tại https://quocdata0602.github.io/camranh-app/
+- **Dùng offline:** Tải mã nguồn về máy và mở file `index.html` bằng trình duyệt (Chrome, Edge, Firefox...) — không cần cài đặt thêm gì.
 
-## Chạy nhanh (Offline)
+## Tính năng chính
 
-Mở trực tiếp file `index.html` bằng Chrome/Edge/Firefox.
-
-## Quy tắc giải
-
-1. Chuẩn hóa khóa, bỏ khoảng trắng và dấu tiếng Việt.
-2. Đánh số các chữ trong khóa theo thứ tự alphabet; chữ trùng đánh từ trái sang phải.
-3. Cụm bản mã thứ 1 được đặt vào cột số 1, cụm thứ 2 vào cột số 2...
-4. Đọc bảng theo hàng từ trái sang phải.
-
-Ví dụ:
-
-- Khóa: `CAM RANH`
-- Bản mã: `KI - LH - DX - BO - SN - UA - CC`
-- Kết quả: `DKSCLUBXINCHAO`
+- **Giải mật thư & Tạo mật thư:** Chuyển đổi dễ dàng giữa 2 chế độ.
+- **Tự động chuẩn hóa:**
+  - **Với khóa quy ước:** Bạn có thể nhập tiếng Việt có dấu, chữ thường hay có khoảng trắng bình thường; hệ thống tự bỏ dấu, bỏ khoảng trắng và viết hoa (ví dụ: `Cam Ranh` → `CAMRANH`, `Đoàn kết` → `DOANKET`).
+  - **Với nội dung cần tạo mật thư (bạch văn):** Bạn gõ tiếng Việt bình thường, hệ thống tự chuyển sang chữ viết hoa không dấu theo quy ước Telex để mã hóa (ví dụ: bỏ khoảng trắng, đưa dấu thanh/mũ chữ như `sắc -> S`, `huyền -> F`, `hỏi -> R`, `ngã -> X`, `nặng -> J`, `đ -> D`... vào cuối mỗi từ).
+- **Xem bảng & cách làm:** Hiển thị bảng sắp xếp theo cột và từng bước giải/mã hóa để dễ kiểm tra.
+- **Thao tác tiện lợi:** Có nút **Dùng ví dụ**, **Sao chép** kết quả và phím tắt `Ctrl + Enter`.
+- **Xuất file chia sẻ:** Khi tạo mật thư có thể thêm gợi ý khóa, chọn **Kèm đáp án** hoặc không, rồi tải về dạng `.txt`, `.doc` hoặc **Xuất PDF**.
 
 ## Định hướng phát triển
 
-Trong thời gian tới, ứng dụng sẽ tiếp tục được mở rộng để bổ sung thêm nhiều loại mật thư khác (như mật thư thay thế, dịch chuyển, tọa độ, Morse, Semaphore, v.v.), hướng tới trở thành bộ công cụ hỗ trợ tạo và giải mật thư đa năng, nhanh và tiện lợi cho mọi người.
+Trong thời gian tới, web sẽ được bổ sung thêm nhiều loại mật thư khác (như thay thế, dịch chuyển, tọa độ, Morse, Semaphore...) để mọi người có thể tạo và giải mật thư tại một nơi duy nhất.
