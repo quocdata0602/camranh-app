@@ -6,20 +6,6 @@
 
 Mở trực tiếp file `index.html` bằng Chrome/Edge/Firefox.
 
-## Chạy bằng Docker
-
-```bash
-docker compose up -d --build
-```
-
-Sau đó mở: `http://localhost:8080`
-
-Dừng ứng dụng:
-
-```bash
-docker compose down
-```
-
 ## Quy tắc giải
 
 1. Chuẩn hóa khóa, bỏ khoảng trắng và dấu tiếng Việt.
