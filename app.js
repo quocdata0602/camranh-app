@@ -1,20 +1,31 @@
 const keyInput = document.querySelector("#keyInput");
+const clueInput = document.querySelector("#clueInput");
 const contentInput = document.querySelector("#contentInput");
 const runBtn = document.querySelector("#runBtn");
 const runBtnText = document.querySelector("#runBtnText");
 const clearBtn = document.querySelector("#clearBtn");
 const exampleBtn = document.querySelector("#exampleBtn");
 const copyBtn = document.querySelector("#copyBtn");
-
+const downloadBtn = document.querySelector("#downloadBtn");
+const docBtn = document.querySelector("#docBtn");
+const printBtn = document.querySelector("#printBtn");
+const includeAnswer = document.querySelector("#includeAnswer");
+const previewClue = document.querySelector("#previewClue");
+const previewCipher = document.querySelector("#previewCipher");
+const previewAnswer = document.querySelector("#previewAnswer");
 const decodeModeBtn = document.querySelector("#decodeModeBtn");
 const encodeModeBtn = document.querySelector("#encodeModeBtn");
 
 const contentLabel = document.querySelector("#contentLabel");
+const cipherKeyLabel = document.querySelector("#cipherKeyLabel");
+const cipherKeyHint = document.querySelector("#cipherKeyHint");
 const contentHint = document.querySelector("#contentHint");
 const outputLabel = document.querySelector("#outputLabel");
 const emptyText = document.querySelector("#emptyText");
 const explainTitle = document.querySelector("#explainTitle");
 const explainList = document.querySelector("#explainList");
+const formatText = document.querySelector("#formatText");
+const formatExample = document.querySelector("#formatExample");
 
 const errorBox = document.querySelector("#errorBox");
 const emptyState = document.querySelector("#emptyState");
@@ -22,11 +33,13 @@ const resultState = document.querySelector("#resultState");
 const mainOutput = document.querySelector("#mainOutput");
 
 const groupsSection = document.querySelector("#groupsSection");
+const exportSection = document.querySelector("#exportSection");
 const groupsOutput = document.querySelector("#groupsOutput");
 const matrixTable = document.querySelector("#matrixTable");
 
 let mode = "decode";
 let copyValue = "";
+let exportData = null;
 
 function normalizeVietnamese(value) {
   return value
@@ -41,11 +54,36 @@ function normalizeKey(value) {
 }
 
 function normalizePlaintext(value) {
-  return normalizeVietnamese(value).replace(/[^A-Z0-9]/g, "");
+  return (value
+    .normalize("NFC")
+    .toLocaleUpperCase("vi-VN")
+    .match(/[\p{L}\p{N}]+/gu) || [])
+    .map(toConventionWord)
+    .join("");
+}
+
+function toConventionWord(word) {
+  const toneMarks = { "\u0301": "S", "\u0300": "F", "\u0309": "R", "\u0303": "X", "\u0323": "J" };
+  const decomposed = word.normalize("NFD");
+  const tone = [...decomposed].find((character) => toneMarks[character]);
+  const shape = new Set();
+
+  if (/\u031b/u.test(decomposed) || /Ă/u.test(word)) shape.add("W");
+  if (/Â/u.test(word)) shape.add("A");
+  if (/Ê/u.test(word)) shape.add("E");
+  if (/Ô/u.test(word)) shape.add("O");
+  if (/Đ/u.test(word)) shape.add("D");
+
+  const base = decomposed
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/Đ/g, "D")
+    .replace(/[^A-Z0-9]/g, "");
+
+  return base + [...shape].join("") + (tone ? toneMarks[tone] : "");
 }
 
 function parseGroups(value) {
-  const normalized = normalizeVietnamese(value).trim();
+  const normalized = value.toUpperCase().trim();
 
   if (!normalized) {
     return [];
@@ -273,19 +311,29 @@ function showResult() {
   emptyState.hidden = true;
   resultState.hidden = false;
   copyBtn.disabled = false;
+
+  resultState.classList.remove("is-visible");
+  void resultState.offsetWidth;
+  resultState.classList.add("is-visible");
 }
 
 function resetResult() {
   emptyState.hidden = false;
   resultState.hidden = true;
+  resultState.classList.remove("is-visible");
 
   mainOutput.textContent = "";
   groupsOutput.textContent = "";
   groupsSection.hidden = true;
+  exportSection.hidden = true;
   matrixTable.innerHTML = "";
 
   copyBtn.disabled = true;
   copyValue = "";
+  exportData = null;
+  previewClue.textContent = "";
+  previewCipher.textContent = "";
+  previewAnswer.hidden = true;
 
   showError();
 }
@@ -307,6 +355,7 @@ function decode() {
   copyValue = result.plaintext;
 
   groupsSection.hidden = true;
+  exportSection.hidden = true;
 
   renderTable(key, result);
   showResult();
@@ -315,6 +364,7 @@ function decode() {
 function encode() {
   const key = normalizeKey(keyInput.value);
   const plaintext = normalizePlaintext(contentInput.value);
+  const clue = clueInput.value.trim();
   const error = validateEncode(key, plaintext);
 
   showError(error);
@@ -330,6 +380,13 @@ function encode() {
 
   copyValue = result.ciphertext;
   groupsSection.hidden = false;
+  exportSection.hidden = false;
+  exportData = {
+    clue,
+    plaintext,
+    ciphertext: result.ciphertext
+  };
+  renderExportPreview();
 
   renderTable(key, result);
   showResult();
@@ -371,7 +428,7 @@ function setMode(newMode) {
 
   contentHint.textContent = isDecode
     ? "Ngăn cách các cụm bằng dấu gạch ngang, khoảng trắng hoặc xuống dòng."
-    : "Khoảng trắng, dấu câu và dấu tiếng Việt sẽ được tự động loại bỏ.";
+    : "Bạch văn sẽ được chuyển sang bảng quy ước Latin, ví dụ CHÀO → CHAOF và NGƯỜI → NGUOIWF.";
 
   runBtnText.textContent = isDecode
     ? "Giải mã"
@@ -401,6 +458,19 @@ function setMode(newMode) {
       <li>Đọc các cột theo thứ tự số 1, 2, 3...</li>
     `;
 
+  cipherKeyLabel.textContent = isDecode
+    ? "Khóa giải mã"
+    : "Khóa quy ước";
+
+  cipherKeyHint.textContent = isDecode
+    ? "Khóa kỹ thuật dùng để giải các cụm bản mã. Khoảng trắng và dấu tiếng Việt sẽ được tự động chuẩn hóa."
+    : "Khóa kỹ thuật dùng để tạo mật thư. Không được hiển thị trong tệp xuất.";
+
+  formatText.textContent =
+    "Số cụm trong bản mã phải bằng số ký tự của khóa. Độ dài các cụm thường bằng nhau hoặc chỉ chênh nhau một ký tự.";
+  formatExample.textContent =
+    "Khóa: CAM RANH · Bản mã: KI - LH - DX - BO - SN - UA - CC";
+
   contentInput.value = "";
   resetResult();
 }
@@ -417,6 +487,7 @@ encodeModeBtn.addEventListener("click", () => {
 
 clearBtn.addEventListener("click", () => {
   keyInput.value = "";
+  clueInput.value = "";
   contentInput.value = "";
 
   resetResult();
@@ -425,13 +496,169 @@ clearBtn.addEventListener("click", () => {
 
 exampleBtn.addEventListener("click", () => {
   keyInput.value = "CAM RANH";
+  clueInput.value = "OTT: Cam Ranh quê tôi ơi!";
 
-  contentInput.value =
-    mode === "decode"
-      ? "KI - LH - DX - BO - SN - UA - CC"
-      : "DKS CLUB XIN CHAO";
+  contentInput.value = mode === "decode"
+    ? "KI - LH - DX - BO - SN - UA - CC"
+    : "DKS CLUB XIN CHAO";
 
   run();
+});
+
+function renderExportPreview() {
+  if (!exportData) {
+    return;
+  }
+
+  previewClue.textContent = exportData.clue || "Chưa nhập gợi ý khóa";
+  previewCipher.textContent = exportData.ciphertext;
+  previewAnswer.querySelector("span").textContent = exportData.plaintext;
+  previewAnswer.hidden = !includeAnswer.checked;
+}
+
+clueInput.addEventListener("input", () => {
+  if (!exportData) {
+    return;
+  }
+
+  exportData.clue = clueInput.value.trim();
+  renderExportPreview();
+});
+
+includeAnswer.addEventListener("change", renderExportPreview);
+
+function hasExportClue() {
+  if (exportData?.clue) {
+    return true;
+  }
+
+  showError("Bạn chưa nhập gợi ý khóa trên mật thư.");
+  clueInput.focus();
+  return false;
+}
+
+function buildExportText() {
+  if (!exportData) {
+    return "";
+  }
+
+  const lines = [
+    `Khóa: ${exportData.clue}`,
+    "Bản tin:",
+    exportData.ciphertext
+  ];
+
+  if (includeAnswer.checked) {
+    lines.push("", "", "", `Bạch văn: ${exportData.plaintext}`);
+  }
+
+  return lines.join("\n");
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob(["\uFEFF", content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportFilename(extension) {
+  return includeAnswer.checked
+    ? `mat-thu-kem-dap-an.${extension}`
+    : `mat-thu.${extension}`;
+}
+
+downloadBtn.addEventListener("click", () => {
+  if (!hasExportClue()) {
+    return;
+  }
+  const text = buildExportText();
+
+  if (text) {
+    downloadFile(text, exportFilename("txt"), "text/plain;charset=utf-8");
+  }
+});
+
+docBtn.addEventListener("click", () => {
+  if (!hasExportClue()) {
+    return;
+  }
+
+  const answer = includeAnswer.checked
+    ? `<p class="answer"><strong>Bạch văn:</strong> ${escapeHtml(exportData.plaintext)}</p>`
+    : "";
+
+  const documentHtml = `<!doctype html>
+  <html lang="vi">
+    <head>
+      <meta charset="utf-8">
+      <style>
+        body { font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.55; }
+        p { margin: 0 0 12pt; }
+        .message { white-space: pre-wrap; }
+        .answer { margin-top: 42pt; }
+      </style>
+    </head>
+    <body>
+      <p><strong>Khóa:</strong> ${escapeHtml(exportData.clue)}</p>
+      <p><strong>Bản tin:</strong></p>
+      <p class="message">${escapeHtml(exportData.ciphertext)}</p>
+      ${answer}
+    </body>
+  </html>`;
+
+  downloadFile(documentHtml, exportFilename("doc"), "application/msword;charset=utf-8");
+});
+
+printBtn.addEventListener("click", () => {
+  if (!hasExportClue()) {
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    showError("Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up rồi thử lại.");
+    return;
+  }
+
+  const answer = includeAnswer.checked
+    ? `<p class="answer"><strong>Bạch văn:</strong> ${escapeHtml(exportData.plaintext)}</p>`
+    : "";
+
+  printWindow.document.write(`
+    <!doctype html>
+    <html lang="vi">
+      <head>
+        <meta charset="utf-8">
+        <title>Mật thư Cam Ranh</title>
+        <style>
+          @page { size: A4; margin: 22mm; }
+          body { font-family: Arial, sans-serif; color: #10203a; line-height: 1.7; }
+          h1 { margin: 0 0 28px; font-size: 25px; }
+          .sheet { max-width: 700px; margin: 0 auto; }
+          p { margin: 0 0 14px; font-size: 15px; }
+          .message { white-space: pre-wrap; letter-spacing: .05em; }
+          .answer { margin-top: 54px; }
+        </style>
+      </head>
+      <body>
+        <main class="sheet">
+          <p><strong>Khóa:</strong> ${escapeHtml(exportData.clue)}</p>
+          <p><strong>Bản tin:</strong></p>
+          <p class="message">${escapeHtml(exportData.ciphertext)}</p>
+          ${answer}
+        </main>
+        <script>window.onload = () => window.print();<\/script>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
 });
 
 copyBtn.addEventListener("click", async () => {

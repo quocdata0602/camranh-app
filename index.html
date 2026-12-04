@@ -37,6 +37,12 @@
       </button>
     </div>
 
+    <div class="tool-layout">
+      <aside class="cipher-nav" aria-label="Danh mục loại mật thư">
+        <p class="cipher-nav-title">LOẠI MẬT THƯ</p>
+        <button class="cipher-nav-btn active" data-cipher="camranh" type="button"><span>01</span> Cam Ranh</button>
+      </aside>
+      <div class="tool-content">
     <section class="workspace" aria-label="Khu vực xử lý mật thư">
       <article class="card input-card">
         <div class="card-title">
@@ -53,9 +59,9 @@
         <div id="errorBox" class="error" role="alert" hidden></div>
 
         <div class="form-group">
-          <label for="keyInput">Khóa</label>
+          <label id="cipherKeyLabel" for="keyInput">Khóa quy ước</label>
           <input id="keyInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ví dụ: CAM RANH">
-          <p class="hint">Khoảng trắng và dấu tiếng Việt sẽ được tự động chuẩn hóa.</p>
+          <p id="cipherKeyHint" class="hint">Dùng để mã hóa hoặc giải mã. Khoảng trắng và dấu tiếng Việt sẽ được tự động chuẩn hóa.</p>
         </div>
 
         <div class="form-group">
@@ -96,6 +102,36 @@
         <div id="resultState" class="result-state" hidden>
           <div id="mainOutput" class="result-box" aria-live="polite"></div>
 
+          <section id="exportSection" class="export-section" hidden aria-labelledby="exportTitle">
+            <div class="export-heading">
+              <div>
+                <p class="card-kicker">CHIA SẺ</p>
+                <h3 id="exportTitle">Xuất mật thư</h3>
+              </div>
+              <label class="answer-toggle" for="includeAnswer">
+                <input id="includeAnswer" type="checkbox">
+                <span>Kèm đáp án</span>
+              </label>
+            </div>
+            <div class="export-clue">
+              <label for="clueInput">Khóa hiển thị trên mật thư</label>
+              <input id="clueInput" type="text" autocomplete="off" spellcheck="true" placeholder="Ví dụ: OTT: Cam Ranh quê tôi ơi!">
+              <p class="hint">Đây là câu gợi ý để người giải đoán khóa quy ước, và sẽ nằm ở đầu tệp xuất.</p>
+            </div>
+            <div class="export-actions">
+              <button id="downloadBtn" class="export-btn" type="button">Tải file .txt</button>
+              <button id="docBtn" class="export-btn" type="button">Tải file .doc</button>
+              <button id="printBtn" class="export-btn export-btn-primary" type="button">Xuất PDF</button>
+            </div>
+            <div class="print-preview" aria-label="Xem trước nội dung xuất">
+              <p><strong>Khóa:</strong> <span id="previewClue"></span></p>
+              <p><strong>Bản tin:</strong></p>
+              <p id="previewCipher" class="preview-message"></p>
+              <p id="previewAnswer" class="preview-answer" hidden><strong>Bạch văn:</strong> <span></span></p>
+            </div>
+            <p class="hint">Bản in chỉ có mật thư; bật “Kèm đáp án” nếu cần phát hành kèm lời giải.</p>
+          </section>
+
           <section id="groupsSection" class="result-section" hidden>
             <h3 class="details-title">Bản mã theo cụm</h3>
             <div id="groupsOutput" class="groups-box"></div>
@@ -124,6 +160,8 @@
         <code id="formatExample">Khóa: CAM RANH &nbsp;·&nbsp; Bản mã: KI - LH - DX - BO - SN - UA - CC</code>
       </div>
     </section>
+      </div>
+    </div>
   </main>
 
   <footer class="footer">
