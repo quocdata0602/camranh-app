@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="Công cụ tạo và giải mật thư Cam Ranh ngay trên trình duyệt.">
+  <title>Mật thư Cam Ranh</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="Mật thư Cam Ranh - Trang chủ">
+        <span class="logo" aria-hidden="true">CR</span>
+        <span class="brand-copy">
+          <strong>Mật thư Cam Ranh</strong>
+          <small>Tạo và giải mã theo khóa</small>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="pageTitle">
+      <span class="eyebrow">CÔNG CỤ CAM RANH</span>
+      <h1 id="pageTitle">Tạo mật thư hoặc giải mã<br><span>chỉ với một khóa.</span></h1>
+      <p>Mọi thao tác được xử lý trực tiếp trên trình duyệt và không gửi dữ liệu lên máy chủ.</p>
+    </section>
+
+    <div class="mode-switch" role="tablist" aria-label="Chọn chế độ sử dụng">
+      <button id="decodeModeBtn" class="mode-btn active" type="button" role="tab" aria-selected="true">
+        Giải mật thư
+      </button>
+      <button id="encodeModeBtn" class="mode-btn" type="button" role="tab" aria-selected="false">
+        Tạo mật thư
+      </button>
+    </div>
+
+    <div class="tool-layout">
+      <aside class="cipher-nav" aria-label="Danh mục loại mật thư">
+        <p class="cipher-nav-title">LOẠI MẬT THƯ</p>
+        <button class="cipher-nav-btn active" data-cipher="camranh" type="button"><span>01</span> Cam Ranh</button>
+      </aside>
+      <div class="tool-content">
+    <section class="workspace" aria-label="Khu vực xử lý mật thư">
+      <article class="card input-card">
+        <div class="card-title">
+          <div class="title-group">
+            <span class="step">01</span>
+            <div>
+              <p class="card-kicker">DỮ LIỆU</p>
+              <h2>Nhập nội dung</h2>
+            </div>
+          </div>
+          <button id="exampleBtn" class="text-btn" type="button">Dùng ví dụ</button>
+        </div>
+
+        <div id="errorBox" class="error" role="alert" hidden></div>
+
+        <div class="form-group">
+          <label id="cipherKeyLabel" for="keyInput">Khóa quy ước</label>
+          <input id="keyInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ví dụ: CAM RANH">
+          <p id="cipherKeyHint" class="hint">Dùng để mã hóa hoặc giải mã. Khoảng trắng và dấu tiếng Việt sẽ được tự động chuẩn hóa.</p>
+        </div>
+
+        <div class="form-group">
+          <label id="contentLabel" for="contentInput">Bản mã</label>
+          <textarea id="contentInput" rows="7" spellcheck="false" placeholder="Ví dụ: KI - LH - DX - BO - SN - UA - CC"></textarea>
+          <p id="contentHint" class="hint">Ngăn cách các cụm bằng dấu gạch ngang, khoảng trắng hoặc xuống dòng.</p>
+        </div>
+
+        <div class="actions">
+          <button id="runBtn" class="primary-btn" type="button">
+            <span id="runBtnText">Giải mã</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button id="clearBtn" class="secondary-btn" type="button">Xóa</button>
+        </div>
+
+        <p class="keyboard-hint">Mẹo: nhấn <kbd>Ctrl</kbd> + <kbd>Enter</kbd> để thực hiện nhanh.</p>
+      </article>
+
+      <article class="card output-card">
+        <div class="card-title">
+          <div class="title-group">
+            <span class="step">02</span>
+            <div>
+              <p class="card-kicker">KẾT QUẢ</p>
+              <h2 id="outputLabel">Bạch văn</h2>
+            </div>
+          </div>
+          <button id="copyBtn" class="text-btn" type="button" disabled>Sao chép</button>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <span class="empty-icon" aria-hidden="true">⌁</span>
+          <strong>Chưa có kết quả</strong>
+          <p id="emptyText">Điền khóa, bản mã rồi nhấn “Giải mã”.</p>
+        </div>
+
+        <div id="resultState" class="result-state" hidden>
+          <div id="mainOutput" class="result-box" aria-live="polite"></div>
+
+          <section id="exportSection" class="export-section" hidden aria-labelledby="exportTitle">
+            <div class="export-heading">
+              <div>
+                <p class="card-kicker">CHIA SẺ</p>
+                <h3 id="exportTitle">Xuất mật thư</h3>
+              </div>
+              <label class="answer-toggle" for="includeAnswer">
+                <input id="includeAnswer" type="checkbox">
+                <span>Kèm đáp án</span>
+              </label>
+            </div>
+            <div class="export-clue">
+              <label for="clueInput">Khóa hiển thị trên mật thư</label>
+              <input id="clueInput" type="text" autocomplete="off" spellcheck="true" placeholder="Ví dụ: OTT: Cam Ranh quê tôi ơi!">
+              <p class="hint">Đây là câu gợi ý để người giải đoán khóa quy ước, và sẽ nằm ở đầu tệp xuất.</p>
+            </div>
+            <div class="export-actions">
+              <button id="downloadBtn" class="export-btn" type="button">Tải file .txt</button>
+              <button id="docBtn" class="export-btn" type="button">Tải file .doc</button>
+              <button id="printBtn" class="export-btn export-btn-primary" type="button">Xuất PDF</button>
+            </div>
+            <div class="print-preview" aria-label="Xem trước nội dung xuất">
+              <p><strong>Khóa:</strong> <span id="previewClue"></span></p>
+              <p><strong>Bản tin:</strong></p>
+              <p id="previewCipher" class="preview-message"></p>
+              <p id="previewAnswer" class="preview-answer" hidden><strong>Bạch văn:</strong> <span></span></p>
+            </div>
+            <p class="hint">Bản in chỉ có mật thư; bật “Kèm đáp án” nếu cần phát hành kèm lời giải.</p>
+          </section>
+
+          <section id="groupsSection" class="result-section" hidden>
+            <h3 class="details-title">Bản mã theo cụm</h3>
+            <div id="groupsOutput" class="groups-box"></div>
+          </section>
+
+          <section class="result-section">
+            <h3 class="details-title">Bảng sắp xếp</h3>
+            <div class="table-wrap">
+              <table id="matrixTable" aria-label="Bảng sắp xếp mật thư Cam Ranh"></table>
+            </div>
+          </section>
+
+          <details class="explanation">
+            <summary id="explainTitle">Xem cách giải</summary>
+            <ol id="explainList"></ol>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <section class="info-card" aria-labelledby="formatTitle">
+      <div class="info-icon" aria-hidden="true">i</div>
+      <div>
+        <h2 id="formatTitle">Định dạng dữ liệu</h2>
+        <p id="formatText">Số cụm trong bản mã phải bằng số ký tự của khóa. Độ dài các cụm thường bằng nhau hoặc chỉ chênh nhau một ký tự.</p>
+        <code id="formatExample">Khóa: CAM RANH &nbsp;·&nbsp; Bản mã: KI - LH - DX - BO - SN - UA - CC</code>
+      </div>
+    </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Mật thư Cam Ranh · Chạy trực tiếp trên trình duyệt
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
